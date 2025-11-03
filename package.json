@@ -1,0 +1,53 @@
+{
+  "name": "agentic-team-legal-digitization",
+  "version": "1.0.0",
+  "description": "Enterprise-grade legal document digitization system powered by agentic-flow and Deepset Haystack",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test test/**/*.test.js",
+    "test:watch": "node --test --watch test/**/*.test.js",
+    "lint": "eslint src/**/*.js",
+    "build": "echo 'Build step - add your build process here'",
+    "agentic": "agentic-flow",
+    "process:sample": "node examples/process-sample-document.js",
+    "generate:report": "node src/cli/generate-report.js",
+    "process:parser": "agentic-flow --agent legal-document-parser --optimize --priority cost",
+    "process:analyzer": "agentic-flow --agent legal-clause-analyzer --optimize --priority balanced",
+    "process:assessor": "agentic-flow --agent legal-risk-assessor --optimize --priority quality",
+    "process:reporter": "agentic-flow --agent legal-report-generator --optimize --priority cost",
+    "agentdb:init": "agentdb reflexion init",
+    "agentdb:search": "agentdb skill search",
+    "agentdb:stats": "agentdb reflexion query",
+    "hive:start": "claude-flow@alpha hive-mind wizard --project-name legal-doc-processing",
+    "hive:spawn": "claude-flow@alpha hive-mind spawn",
+    "hive:status": "claude-flow@alpha hive-mind status",
+    "federation:start": "agentic-flow federation start",
+    "federation:stats": "agentic-flow federation stats"
+  },
+  "keywords": [
+    "legal",
+    "digitization",
+    "agentic-flow",
+    "deepset",
+    "haystack",
+    "openrouter",
+    "ai",
+    "document-processing"
+  ],
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "agentic-flow": "^1.9.1",
+    "dotenv": "^16.4.5",
+    "fast-xml-parser": "^4.3.4"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

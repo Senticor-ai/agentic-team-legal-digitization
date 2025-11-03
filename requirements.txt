@@ -1,0 +1,25 @@
+# Deepset Haystack with OpenRouter Integration
+haystack-ai>=2.0.0
+openrouter-haystack>=0.3.0
+
+# Document Processing
+pypdf>=4.0.0
+python-docx>=1.1.0
+pytesseract>=0.3.10
+
+# Environment Management
+python-dotenv>=1.0.0
+
+# Data Processing
+pandas>=2.0.0
+numpy>=1.24.0
+
+# Optional: Additional OCR engines
+# Pillow>=10.0.0
+# pdf2image>=1.16.0
+
+# Development Dependencies
+pytest>=8.0.0
+pytest-asyncio>=0.23.0
+black>=24.0.0
+flake8>=7.0.0
