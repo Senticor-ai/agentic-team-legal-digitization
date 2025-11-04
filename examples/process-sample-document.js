@@ -12,6 +12,9 @@
  *   npm run process:sample
  */
 
+// Load environment variables
+import 'dotenv/config';
+
 import { AgenticLegalPipeline } from '../src/pipelines/agentic-legal-pipeline.js';
 import path from 'path';
 import { fileURLToPath } from 'url';

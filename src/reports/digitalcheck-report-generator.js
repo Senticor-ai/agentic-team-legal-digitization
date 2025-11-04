@@ -629,6 +629,75 @@ export class DigitalcheckReportGenerator {
             line-height: 1.6;
         }
 
+        .definition-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .definition-paragraph {
+            font-size: 0.85em;
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        .definition-details {
+            margin-top: 0.75rem;
+            border-top: 1px solid var(--border-color);
+            padding-top: 0.75rem;
+        }
+
+        .definition-details summary {
+            cursor: pointer;
+            font-size: 0.9em;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            user-select: none;
+        }
+
+        .definition-details summary:hover {
+            color: var(--secondary-color);
+        }
+
+        .definition-details summary .material-icons {
+            font-size: 1em;
+            transition: transform 0.2s;
+        }
+
+        .definition-details[open] summary .material-icons {
+            transform: rotate(180deg);
+        }
+
+        .definition-fulltext {
+            margin-top: 0.5rem;
+            padding: 0.75rem;
+            background: var(--bg-white);
+            border-left: 3px solid var(--primary-color);
+            font-size: 0.9em;
+            line-height: 1.6;
+            color: var(--text-dark);
+        }
+
+        .authority-paragraphs {
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .paragraph-tag {
+            display: inline-block;
+            background: var(--primary-color);
+            color: white;
+            padding: 0.15rem 0.4rem;
+            border-radius: 0.25rem;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+
         /* Evidence Locker */
         .evidence-locker {
             background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
@@ -938,13 +1007,18 @@ export class DigitalcheckReportGenerator {
                         </div>
                     ` : '';
 
+        // Get human-readable name and rule text
+        const ruleName = ruleDefinition?.name || rule.id;
+        const ruleText = ruleDefinition?.rule || rule.id;
+
         return `
                     <div class="rule-item ${complianceClass}" data-rule-id="${rule.id}">
                         <div class="rule-header" onclick="toggleRule('${rule.id}')">
                             <div class="rule-title">
                                 <span class="material-icons rule-status-icon">${statusIcon}</span>
                                 <span class="rule-id">${rule.id}</span>
-                                <span>${ruleDefinition ? this.escapeHtml(ruleDefinition.rule) : rule.id}</span>
+                                <strong style="margin-right: 0.5rem;">${this.escapeHtml(ruleName)}</strong>
+                                <span style="color: var(--text-medium);">${this.escapeHtml(ruleText)}</span>
                             </div>
                             <span class="material-icons expand-icon">expand_more</span>
                         </div>
@@ -1031,12 +1105,36 @@ export class DigitalcheckReportGenerator {
     }
 
     const definitions = fullResults.stages.entities.definitions;
-    const definitionsHTML = definitions.map(def => `
+    const definitionsHTML = definitions.map((def, index) => {
+      // Handle both old and new structure
+      const term = def.term;
+      const definition = def.definition;
+      const paragraph = def.paragraph || 'N/A';
+      const fullText = def.fullText || definition;
+      const tooltipId = `def-tooltip-${index}`;
+
+      return `
             <div class="definition-card">
-                <div class="definition-term">${this.escapeHtml(def.term)}</div>
-                <div class="definition-text">${this.escapeHtml(def.definition)}</div>
+                <div class="definition-header">
+                    <div class="definition-term">${this.escapeHtml(term)}</div>
+                    <div class="definition-paragraph">
+                        <span class="material-icons" style="font-size: 0.9em; vertical-align: middle;">gavel</span>
+                        ${this.escapeHtml(paragraph)}
+                    </div>
+                </div>
+                <div class="definition-text">${this.escapeHtml(definition)}</div>
+                ${fullText && fullText !== definition ? `
+                <details class="definition-details">
+                    <summary>
+                        <span class="material-icons">expand_more</span>
+                        Vollständiger Gesetzestext
+                    </summary>
+                    <div class="definition-fulltext">${this.escapeHtml(fullText)}</div>
+                </details>
+                ` : ''}
             </div>
-        `).join('');
+        `;
+    }).join('');
 
     return `
         <section id="definitions">
@@ -1045,7 +1143,7 @@ export class DigitalcheckReportGenerator {
                 Rechtsbegriffe (${definitions.length})
             </h2>
             <p style="color: var(--text-medium); margin-bottom: 1rem;">
-                Im Dokument gefundene Definitionen und Begriffsbestimmungen.
+                Im Dokument gefundene Definitionen und Begriffsbestimmungen mit Paragraphenreferenzen.
             </p>
             <div class="definitions-grid">
                 ${definitionsHTML}
@@ -1063,14 +1161,28 @@ export class DigitalcheckReportGenerator {
     }
 
     const authorities = fullResults.stages.entities.authorities;
-    const authoritiesHTML = authorities.map(auth => `
+    const authoritiesHTML = authorities.map(auth => {
+      // Handle both old (string) and new (object) structure
+      const name = typeof auth === 'string' ? auth : auth.name;
+      const paragraphs = typeof auth === 'object' ? auth.paragraphs : [];
+
+      return `
             <div class="authority-card">
                 <div class="authority-name">
                     <span class="material-icons" style="color: var(--primary-color); font-size: 1em; vertical-align: middle; margin-right: 0.5rem;">account_balance</span>
-                    ${this.escapeHtml(auth)}
+                    ${this.escapeHtml(name)}
                 </div>
+                ${paragraphs && paragraphs.length > 0 ? `
+                <div class="authority-paragraphs">
+                    <span class="material-icons" style="font-size: 0.85em; vertical-align: middle; color: var(--text-light);">link</span>
+                    <span style="font-size: 0.85em; color: var(--text-medium);">
+                        Erwähnt in: ${paragraphs.map(p => `<span class="paragraph-tag">${this.escapeHtml(p)}</span>`).join(', ')}
+                    </span>
+                </div>
+                ` : ''}
             </div>
-        `).join('');
+        `;
+    }).join('');
 
     return `
         <section id="authorities">
@@ -1079,7 +1191,7 @@ export class DigitalcheckReportGenerator {
                 Behörden und Institutionen (${authorities.length})
             </h2>
             <p style="color: var(--text-medium); margin-bottom: 1rem;">
-                Im Dokument erwähnte Behörden, Institutionen und Organe.
+                Im Dokument erwähnte Behörden, Institutionen und Organe mit Paragraphenreferenzen.
             </p>
             <div class="authorities-grid">
                 ${authoritiesHTML}
@@ -1095,24 +1207,34 @@ export class DigitalcheckReportGenerator {
     const metadata = [];
 
     // Document metadata
-    if (data['@id']) metadata.push({ label: 'ELI URI', value: data['@id'] });
-    if (data.legislationIdentifier) metadata.push({ label: 'Kennung', value: data.legislationIdentifier });
-    if (data['@type']) metadata.push({ label: 'Typ', value: data['@type'] });
-    if (data.datePublished) metadata.push({ label: 'Veröffentlichungsdatum', value: data.datePublished });
-    if (data.citation) metadata.push({ label: 'Fundstelle', value: data.citation });
+    if (data['@id']) metadata.push({ label: 'ELI URI', value: data['@id'], category: 'document' });
+    if (data.legislationIdentifier) metadata.push({ label: 'Kennung', value: data.legislationIdentifier, category: 'document' });
+    if (data['@type']) metadata.push({ label: 'Typ', value: data['@type'], category: 'document' });
+    if (data.datePublished) metadata.push({ label: 'Veröffentlichungsdatum', value: data.datePublished, category: 'document' });
+    if (data.citation) metadata.push({ label: 'Fundstelle', value: data.citation, category: 'document' });
 
     // Processing metadata from fullResults
     if (fullResults) {
-      if (fullResults.documentPath) metadata.push({ label: 'Quelldatei', value: fullResults.documentPath });
-      if (fullResults.processedAt) metadata.push({ label: 'Verarbeitet am', value: new Date(fullResults.processedAt).toLocaleString('de-DE') });
-      if (fullResults.duration) metadata.push({ label: 'Verarbeitungsdauer', value: `${Math.round(fullResults.duration / 1000)} Sekunden` });
-      if (fullResults.status) metadata.push({ label: 'Status', value: fullResults.status });
+      if (fullResults.documentPath) metadata.push({ label: 'Quelldatei', value: fullResults.documentPath, category: 'processing' });
+      if (fullResults.processedAt) metadata.push({ label: 'Verarbeitet am', value: new Date(fullResults.processedAt).toLocaleString('de-DE'), category: 'processing' });
+      if (fullResults.duration) metadata.push({ label: 'Verarbeitungsdauer', value: `${Math.round(fullResults.duration / 1000)} Sekunden`, category: 'processing' });
+      if (fullResults.status) metadata.push({ label: 'Status', value: fullResults.status, category: 'processing' });
+
+      // Repository metadata
+      if (fullResults.repoMetadata) {
+        const repo = fullResults.repoMetadata;
+        if (repo.gitSha) metadata.push({ label: 'Git SHA', value: repo.gitSha, category: 'repo' });
+        if (repo.gitBranch) metadata.push({ label: 'Git Branch', value: repo.gitBranch, category: 'repo' });
+        if (repo.nodeVersion) metadata.push({ label: 'Node.js Version', value: repo.nodeVersion, category: 'repo' });
+        if (repo.agenticFlowVersion) metadata.push({ label: 'agentic-flow Version', value: repo.agenticFlowVersion, category: 'repo' });
+        if (repo.pipelineVersion) metadata.push({ label: 'Pipeline Version', value: repo.pipelineVersion, category: 'repo' });
+      }
     }
 
     // JSON-LD context
     if (data['@context']) {
       const context = JSON.stringify(data['@context'], null, 2);
-      metadata.push({ label: 'JSON-LD Kontext', value: context });
+      metadata.push({ label: 'JSON-LD Kontext', value: context, category: 'technical' });
     }
 
     const metadataHTML = metadata.map(item => `

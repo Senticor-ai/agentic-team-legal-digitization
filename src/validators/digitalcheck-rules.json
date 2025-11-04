@@ -17,7 +17,9 @@
             "Vermeidung von Schachtelsätzen und komplexem Juristendeutsch.",
             "Nutzung von Active Voice statt Passive Voice.",
             "Direkte Ansprache der Betroffenen."
-          ]
+          ],
+          "name": "Sprachliche Klarheit",
+          "applicability": "all"
         },
         {
           "id": "clarity_2",
@@ -25,7 +27,9 @@
           "check": "Anzahl von Verweisen auf externe Dokumente.",
           "examples": [
             "Regelungen sollten möglichst in sich geschlossen sein."
-          ]
+          ],
+          "name": "Vermeidung von Verweisen",
+          "applicability": "all"
         },
         {
           "id": "clarity_3",
@@ -34,7 +38,9 @@
           "examples": [
             "Vermeidung von unnötigem Fachjargon.",
             "Nutzung von Wording, welches von der Zielgruppe verstanden wird."
-          ]
+          ],
+          "name": "Einfache Sprachform",
+          "applicability": "all"
         },
         {
           "id": "clarity_4",
@@ -42,7 +48,9 @@
           "check": "Relevanz und Notwendigkeit der Inhalte.",
           "examples": [
             "Klare Abgrenzung von allgemeinen Einleitungen und den eigentlichen Regelungen."
-          ]
+          ],
+          "name": "Verzicht auf Überflüssiges",
+          "applicability": "all"
         },
         {
           "id": "clarity_5",
@@ -51,7 +59,9 @@
           "examples": [
             "Gliederung in Abschnitte, Paragraphen, Absätze.",
             "Verwendung von Überschriften und Zwischenüberschriften."
-          ]
+          ],
+          "name": "Systematischer Aufbau",
+          "applicability": "all"
         },
         {
           "id": "clarity_6",
@@ -59,7 +69,9 @@
           "check": "Regelungsdichte und Sichtbarkeit digitaler Kommunikationswege.",
           "examples": [
             "Explizite Nennung von Online-Portalen, E-Mail-Adressen für Einreichungen."
-          ]
+          ],
+          "name": "Digitale Kommunikationswege",
+          "applicability": "implementing"
         },
         {
           "id": "clarity_7",
@@ -67,7 +79,9 @@
           "check": "Auffindbarkeit und Prominenz von Auslegungshilfen.",
           "examples": [
             "Verlinkung auf FAQs, Merkblätter oder Anleitungen direkt bei der Regelung."
-          ]
+          ],
+          "name": "Auffindbarkeit von Auslegungshilfen",
+          "applicability": "implementing"
         }
       ]
     },
@@ -83,7 +97,9 @@
           "examples": [
             "Nur notwendige Dokumente anfordern.",
             "Vermeidung redundanter Anforderungen."
-          ]
+          ],
+          "name": "Geringe Anzahl von Nachweisen",
+          "applicability": "implementing"
         },
         {
           "id": "simplicity_2",
@@ -91,7 +107,9 @@
           "check": "Möglichkeit der digitalen Übermittlung.",
           "examples": [
             "Erlaubnis zur Nutzung von E-Formularen, Uploads, E-Mail."
-          ]
+          ],
+          "name": "Digitale Übermittlung",
+          "applicability": "implementing"
         },
         {
           "id": "simplicity_3",
@@ -99,7 +117,9 @@
           "check": "Präzision der Anforderungen.",
           "examples": [
             "Genau benennen, welche Urkunde, welche Bescheinigung."
-          ]
+          ],
+          "name": "Konkretisierung der Nachweise",
+          "applicability": "implementing"
         },
         {
           "id": "simplicity_4",
@@ -107,7 +127,9 @@
           "check": "Einhaltung der Schriftformerfordernisse nach § 3a Abs. 2 VwVfG.",
           "examples": [
             "Elektronische Form soll der Schriftform äquivalent sein, wenn möglich."
-          ]
+          ],
+          "name": "Mehrfacheinreichung vermeiden",
+          "applicability": "implementing"
         },
         {
           "id": "simplicity_5",
@@ -115,7 +137,9 @@
           "check": "Klarheit und Verständlichkeit des Kommunikationsprozesses.",
           "examples": [
             "Schritt-für-Schritt-Anleitungen zur Antragsstellung."
-          ]
+          ],
+          "name": "Automatisierte Datenabfrage",
+          "applicability": "implementing"
         },
         {
           "id": "simplicity_6",
@@ -123,7 +147,9 @@
           "check": "Regelungsdichte für unvollständige Anträge.",
           "examples": [
             "Information über Nachreichungsfristen, Kontaktaufnahme der Behörde."
-          ]
+          ],
+          "name": "Kein persönliches Erscheinen",
+          "applicability": "implementing"
         },
         {
           "id": "simplicity_7",
@@ -131,7 +157,9 @@
           "check": "Öffnung des elektronischen Zugangs.",
           "examples": [
             "Bereitstellung von Online-Formularen über Verwaltungsportale."
-          ]
+          ],
+          "name": "Keine physischen Dokumente",
+          "applicability": "implementing"
         },
         {
           "id": "simplicity_8",
@@ -139,7 +167,9 @@
           "check": "Zugänglichkeit und digitale Ausfüllbarkeit von Formularen.",
           "examples": [
             "Online-Formulare im PDF-Format oder als Webformular."
-          ]
+          ],
+          "name": "Digital ausfüllbare Formulare",
+          "applicability": "implementing"
         },
         {
           "id": "simplicity_9",
@@ -147,7 +177,9 @@
           "check": "Umsetzung des 'Once-Only'-Prinzips.",
           "examples": [
             "Anbindung an Register für automatischen Datenabruf."
-          ]
+          ],
+          "name": "Kurze Bearbeitungsfristen",
+          "applicability": "implementing"
         },
         {
           "id": "simplicity_10",
@@ -155,7 +187,9 @@
           "check": "Vermeidung redundanter Datenabfragen.",
           "examples": [
             "Sicherstellung, dass bereits im System vorhandene Daten nicht erneut angefragt werden."
-          ]
+          ],
+          "name": "Nutzung digitaler Identitäten",
+          "applicability": "implementing"
         }
       ]
     },
@@ -171,7 +205,9 @@
           "examples": [
             "Formulierung wie 'via elektronischen Weg' statt 'per E-Mail'.",
             "Spezifische Software oder Anwendungen (z.B. Word-Dokumente) sollten nicht zwingend vorgeschrieben werden."
-          ]
+          ],
+          "name": "Technologieoffenheit",
+          "applicability": "all"
         },
         {
           "id": "openness_2",
@@ -179,7 +215,9 @@
           "check": "Vermeidung von Medienbrüchen.",
           "examples": [
             "Verweis auf die Möglichkeit eines QR-Codes für Dokumentenabruf."
-          ]
+          ],
+          "name": "Offene Standards und Schnittstellen",
+          "applicability": "implementing"
         },
         {
           "id": "openness_3",
@@ -187,7 +225,9 @@
           "check": "Technologie- und Anbieterunabhängigkeit.",
           "examples": [
             "Vermeidung von Formulierungen, die ein Monopol für eine bestimmte Softwarelösung schaffen."
-          ]
+          ],
+          "name": "Systemunabhängigkeit",
+          "applicability": "all"
         },
         {
           "id": "openness_4",
@@ -195,7 +235,9 @@
           "check": "Möglichkeit der Nutzung offener Schnittstellen.",
           "examples": [
             "XML, JSON als Austauschformate erlauben."
-          ]
+          ],
+          "name": "Open-Source-Präferenz",
+          "applicability": "implementing"
         }
       ]
     },
@@ -210,7 +252,9 @@
           "check": "Technologieoffenheit bei Identifikationsmitteln und Vertretungsregelungen.",
           "examples": [
             "Nicht auf spezifische Anbieter oder Produkte von Signaturen festlegen."
-          ]
+          ],
+          "name": "Harmonisierung mit anderen Regelungen",
+          "applicability": "all"
         },
         {
           "id": "consistency_2",
@@ -218,7 +262,9 @@
           "check": "Verwendung offener Standards und Formate.",
           "examples": [
             "XGML, XML, JSON für Datenübertragung."
-          ]
+          ],
+          "name": "Einheitliche Definitionen",
+          "applicability": "all"
         },
         {
           "id": "consistency_3",
@@ -226,7 +272,9 @@
           "check": "Einheitlichkeit von Datenfelddefinitionen und Übertragungsparametern.",
           "examples": [
             "Einheitliche Klassifikationen und Bezeichnungen für Datenfelder über Bundesländer hinweg."
-          ]
+          ],
+          "name": "Widerspruchsfreiheit",
+          "applicability": "all"
         }
       ]
     },
@@ -242,7 +290,9 @@
           "examples": [
             "Keine expliziten Papierdokumente oder persönlichen Vorsprachen vorschreiben.",
             "Den Anwendungsbereich digitaler Identitäten ausdrücklich benennen."
-          ]
+          ],
+          "name": "Digitale Priorisierung",
+          "applicability": "all"
         },
         {
           "id": "digital_first_2",
@@ -250,7 +300,9 @@
           "check": "Präferenz digitaler Kommunikationskanäle.",
           "examples": [
             "Digitale Einreichung als Standard, ergänzt durch Hinweise auf analoge Alternativen."
-          ]
+          ],
+          "name": "Digitale Archivierung",
+          "applicability": "implementing"
         },
         {
           "id": "digital_first_3",
@@ -258,7 +310,9 @@
           "check": "Vermeidung impliziter analoger Bearbeitung.",
           "examples": [
             "Formulierungen wie 'persönliches Erscheinen' oder 'postalische Zustellung' nur, wenn zwingend erforderlich."
-          ]
+          ],
+          "name": "Digitale Schnittstellen",
+          "applicability": "implementing"
         },
         {
           "id": "digital_first_4",
@@ -266,7 +320,9 @@
           "check": "Vermeidung von Medienbruch-Sonderfällen.",
           "examples": [
             "Regelungen für den Fall eines Fax-Empfangs, die mit einem digitalen Prozess nicht auftreten würden."
-          ]
+          ],
+          "name": "Automatisierung und Transparenz",
+          "applicability": "implementing"
         }
       ]
     }

@@ -1,461 +1,486 @@
-# Agentic Team Legal Digitization
+# Agentic Legal Document Digitization
 
-Enterprise-grade legal document digitization system powered by [agentic-flow](https://github.com/ruvnet/agentic-flow) and [Deepset Haystack](https://haystack.deepset.ai/) with OpenRouter integration.
+Enterprise-grade German legal document digitization system with context-aware Digitalcheck compliance validation.
 
-## Overview
+## What This System Does
 
-This project combines ruvnet's agentic-flow framework (the first AI agent framework that gets smarter AND faster every time it runs) with Deepset's Haystack OpenRouter integration to create an intelligent, cost-effective legal document processing system. The system leverages multi-agent orchestration for automated legal document analysis, digitization, and processing workflows.
+Validates German legal documents (XML format) against **Digitalcheck compliance principles** established by the German federal government. The system:
 
-### Why This Stack?
+1. **Parses** German legal XML documents (e.g., SGB 8)
+2. **Extracts** metadata, structure, entities (Behörden, Rechtsbegriffe)
+3. **Validates** compliance with 28 Digitalcheck rules
+4. **Generates** professional HTML reports in German
 
-- **Agentic-Flow**: Delivers 352ms → 1ms single edits, 85-99% cost savings, and persistent learning that improves from 70% to 90% accuracy
-- **Deepset + OpenRouter**: Access to 200+ LLMs with unified API, streaming, provider routing, and model fallback
-- **Perfect for Legal**: Combines speed, cost-efficiency, and accuracy critical for large-scale document processing
-
-## Key Features
-
-### Performance & Cost
-- **Blazing Fast**: 0.1s vs 35s traditional latency through Agent Booster local transformations
-- **Cost Optimization**: 85-99% cost savings (100 daily reviews: $240/mo → $36/mo)
-- **Parallel Processing**: 3-5x speedup through swarm optimization
-
-### Intelligence & Learning
-- **ReasoningBank**: Persistent learning across tasks, eliminating repeated errors
-- **Self-Improving**: 70% → 90% success rates with 46% faster execution over time
-- **Multi-Model Router**: Intelligent model selection across 100+ LLMs
-
-### Legal Document Processing
-- **Automated Extraction**: Contracts, clauses, entities, dates, obligations
-- **Classification**: Document type, jurisdiction, risk assessment
-- **Compliance Checking**: Regulatory verification and validation
-- **Version Control**: Document comparison and change tracking
-
-### Enterprise Ready
-- **QUIC Transport**: 50-70% faster connections with 0-RTT setup
-- **Federation Hub**: Ephemeral agents with persistent cross-agent memory
-- **150+ Agent Types**: Specialized agents for every legal processing task
-- **Full MCP Support**: 200+ tools available through MCP ecosystem
-
-## Architecture
-
-### Core Components
-
-1. **Agentic-Flow Framework** (ruvnet)
-   - Multi-agent orchestration and coordination
-   - AgentDB for reflexion memory and skill libraries
-   - Causal memory graphs for context persistence
-   - Automatic parallel execution through swarm optimization
-   - Full MCP (Model Context Protocol) support
-
-2. **Deepset Haystack with OpenRouter**
-   - OpenRouterChatGenerator for unified LLM access
-   - Support for multiple providers (OpenAI, Anthropic, Google, Cohere)
-   - Streaming responses and provider routing
-   - Tool integration for function-calling capabilities
-   - Model fallback and redundancy
-
-3. **Legal Digitization Pipeline**
-   - Document ingestion and preprocessing
-   - OCR and text extraction
-   - Entity recognition and classification
-   - Structured data extraction
-   - Quality assurance and validation
-
-## Prerequisites
-
-- Node.js 18+ (for agentic-flow CLI)
-- Python 3.10+ (for Deepset Haystack)
-- API Keys (get them free):
-  - [Anthropic API Key](https://console.anthropic.com/) (for Claude)
-  - [OpenRouter API Key](https://openrouter.ai/keys) (access 200+ models)
-
-## Installation
-
-### Option 1: Quick Start (No Installation)
-
-Start immediately using npx:
-
-```bash
-# Set your API key
-export ANTHROPIC_API_KEY=your_anthropic_key_here
-
-# Run agentic-flow directly
-npx agentic-flow --help
-
-# List all 150+ available agents
-npx agentic-flow --list
-
-# Start processing legal documents
-npx agentic-flow --agent legal-processor --task "Extract contract terms" --optimize
-```
-
-### Option 2: Global Installation (Recommended)
-
-```bash
-# Install agentic-flow globally
-npm install -g agentic-flow
-
-# Install Deepset Haystack with OpenRouter
-pip install openrouter-haystack haystack-ai
-
-# Verify installation
-agentic-flow --version
-```
-
-### Option 3: Full Development Setup
-
-```bash
-# Clone the repository
-git clone <repository-url>
-cd agentic-team-legal-digitization
-
-# Install Node.js dependencies
-npm install
-
-# Install Python dependencies
-pip install -r requirements.txt
-
-# Copy environment template
-cp .env.example .env
-
-# Edit .env and add your API keys
-```
-
-### Environment Configuration
-
-Create a `.env` file (or copy from `.env.example`):
-
-```env
-# Required: API Keys
-ANTHROPIC_API_KEY=your_anthropic_api_key_here
-OPENROUTER_API_KEY=your_openrouter_api_key_here
-
-# Model Configuration (Cost-Optimized for Legal)
-PRIMARY_MODEL=anthropic/claude-3.5-sonnet      # High accuracy
-COST_MODEL=deepseek/deepseek-r1                # 85% cheaper ($0.55/$2.19 per 1M tokens)
-FALLBACK_MODEL=openai/gpt-4o
-LOCAL_MODEL=onnx/phi-4                          # Free offline processing
-
-# Agentic Flow Features
-AGENT_BOOSTER=true              # Enable 352ms → 1ms local transformations
-REASONING_BANK=true             # Enable persistent learning
-QUIC_TRANSPORT=true             # Enable 50-70% faster connections
-FEDERATION_HUB=true             # Enable ephemeral agent coordination
-
-# Router Optimization
-ROUTER_PRIORITY=balanced        # Options: cost | quality | speed | balanced
-
-# Legal Processing
-OCR_ENGINE=tesseract
-DOCUMENT_STORAGE_PATH=./documents
-OUTPUT_PATH=./processed
-MAX_PARALLEL_AGENTS=10
-```
+**Key Innovation:** Context-aware validation that understands the difference between framework laws (Rahmengesetze) and implementing regulations (Verwaltungsvorschriften), only applying relevant rules to each document type.
 
 ## Quick Start
 
-### CLI Usage (Fastest Way)
+### Prerequisites
+
+- Node.js 18+
+- API Keys (choose one):
+  - [Anthropic API Key](https://console.anthropic.com/) (recommended)
+  - [OpenRouter API Key](https://openrouter.ai/keys) (200+ models)
+
+### Installation
 
 ```bash
-# Set your API key
-export ANTHROPIC_API_KEY=your_key_here
+# Clone and install
+git clone <repository-url>
+cd agentic-team-legal-digitization
+npm install
 
-# Extract contract terms from a legal document
-npx agentic-flow --agent legal-processor \
-  --task "Extract all key terms, obligations, and parties from contract.pdf" \
-  --optimize
+# Link CLI globally (makes 'digicheck' command available)
+npm link
 
-# Analyze multiple documents with cost optimization
-npx agentic-flow --agent document-analyzer \
-  --task "Classify and extract entities from ./documents/*.pdf" \
-  --priority cost
-
-# Use specialized legal agents
-npx agentic-flow --agent contract-reviewer \
-  --task "Review employment contract for compliance issues" \
-  --priority quality
-
-# Process with reasoning persistence
-npx agentic-flow --agent legal-processor \
-  --task "Extract clauses and compare versions" \
-  --reasoning-bank
-
-# Available agents for legal work
-npx agentic-flow --list | grep -E "legal|document|review"
+# Set up environment
+cp .env.example .env
+# Edit .env and add your ANTHROPIC_API_KEY
 ```
 
-### CLI Commands Reference
+### CLI Usage (digicheck)
+
+The `digicheck` CLI provides a unified interface for all operations:
 
 ```bash
-# Core commands
-agentic-flow --agent <agent-type> --task "<description>" [options]
+# Show all available commands
+digicheck --help
 
-# Options
---optimize              # Enable all performance optimizations
---priority <value>      # cost | quality | speed | balanced
---reasoning-bank        # Enable persistent learning
---federation           # Enable ephemeral agent coordination
+# Process sample document (SGB 8)
+digicheck sample
 
-# AgentDB operations
-npx agentdb reflexion store      # Store reasoning patterns
-npx agentdb reflexion query      # Query learned patterns
-npx agentdb skills list          # List acquired skills
+# Process any German legal XML document
+digicheck process path/to/document.xml
 
-# Federation Hub
-npx agentic-flow federation start    # Start coordination hub
-npx agentic-flow federation status   # Check agent status
+# Generate HTML report from results
+digicheck generate processed/document.xml.results.jsonld
 
-# MCP Server (access 200+ tools)
-npx agentic-flow mcp start          # Start MCP server
-npx agentic-flow mcp list           # List available tools
+# Quick validation only (faster, no full processing)
+digicheck validate path/to/document.xml
+
+# List all Digitalcheck rules
+digicheck rules
+
+# Filter rules by principle
+digicheck rules --principle clarity
+
+# Filter rules by applicability
+digicheck rules --applicability implementing
+
+# Show system information
+digicheck info
 ```
 
-### Programmatic Usage (Node.js)
+### Command Details
 
-```javascript
-const { AgenticFlow } = require('agentic-flow');
+**Process a document:**
+```bash
+digicheck process <file> [options]
 
-// Initialize with optimizations
-const flow = new AgenticFlow({
-  apiKey: process.env.ANTHROPIC_API_KEY,
-  openRouterKey: process.env.OPENROUTER_API_KEY,
-  features: {
-    agentBooster: true,      // 352ms → 1ms speedup
-    reasoningBank: true,     // Persistent learning
-    quicTransport: true,     // 50-70% faster
-    federationHub: true      // Multi-agent coordination
-  },
-  router: {
-    priority: 'balanced',    // cost | quality | speed | balanced
-    costModel: 'deepseek/deepseek-r1',
-    qualityModel: 'anthropic/claude-3.5-sonnet'
-  }
-});
-
-// Process legal documents
-const result = await flow.executeTask({
-  agent: 'legal-processor',
-  task: 'Extract all contract terms and obligations',
-  input: './documents/contract.pdf',
-  output: './processed/contract-analysis.json'
-});
-
-console.log(result);
+Options:
+  -o, --output <dir>           Output directory (default: ./processed)
+  -p, --priority <priority>    Model priority: cost|balanced|quality (default: balanced)
+  --no-reasoning-bank          Disable ReasoningBank
 ```
 
-### Programmatic Usage (Python + Haystack)
+**Generate report:**
+```bash
+digicheck generate <jsonld-file> [options]
 
-```python
-import os
-from haystack_integrations.components.generators.openrouter import OpenRouterChatGenerator
-from haystack import Pipeline
-from haystack.components.converters import PDFToDocument
-from haystack.components.preprocessors import DocumentCleaner
-
-# Initialize OpenRouter generator
-generator = OpenRouterChatGenerator(
-    api_key=os.getenv("OPENROUTER_API_KEY"),
-    model="anthropic/claude-3.5-sonnet",
-    generation_kwargs={
-        "max_tokens": 4096,
-        "temperature": 0.1,  # Low temp for legal accuracy
-        "provider": {
-            "order": ["anthropic", "openai", "google"],  # Fallback order
-            "allow_fallbacks": True
-        }
-    },
-    streaming_callback=lambda chunk: print(chunk.content, end="", flush=True)
-)
-
-# Build legal document processing pipeline
-pipeline = Pipeline()
-pipeline.add_component("pdf_converter", PDFToDocument())
-pipeline.add_component("cleaner", DocumentCleaner())
-pipeline.add_component("legal_analyzer", generator)
-
-# Connect components
-pipeline.connect("pdf_converter", "cleaner")
-pipeline.connect("cleaner", "legal_analyzer")
-
-# Process document
-result = pipeline.run({
-    "pdf_converter": {"sources": ["./documents/contract.pdf"]},
-    "legal_analyzer": {
-        "messages": [{
-            "role": "user",
-            "content": "Extract all key terms, parties, dates, and obligations from this contract."
-        }]
-    }
-})
-
-print(result)
+Options:
+  -o, --output <file>          Output HTML file path (default: auto)
 ```
 
-## Supported Models
+**Quick validation:**
+```bash
+digicheck validate <file> [options]
 
-Access 200+ models through OpenRouter:
+Options:
+  -t, --type <type>            Document type: framework|implementing|auto (default: auto)
+```
 
-- **Anthropic**: claude-3.5-sonnet, claude-3-opus
-- **OpenAI**: gpt-4o, gpt-4-turbo
-- **Google**: gemini-pro, gemini-ultra
-- **Meta**: llama-3-70b, llama-3-8b
-- **Mistral**: mixtral-8x7b, mistral-large
-- **DeepSeek**: deepseek-r1 (85% cost savings)
-- **And many more...**
+## System Architecture
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for detailed documentation.
+
+### Processing Pipeline
+
+```
+XML Document → Parse → Extract Metadata → Extract Structure →
+Extract Entities → Context-Aware Validation → JSON-LD → HTML Report
+```
+
+**Processing Stages:**
+
+1. **XML Parsing** - Parse German legal XML structure
+2. **Metadata Extraction** - AI-powered extraction of title, dates, citation
+3. **Structure Extraction** - Hierarchical chapters and sections
+4. **Entity Extraction** - Authorities (Behörden) and definitions (Rechtsbegriffe) with § references
+5. **Digitalcheck Validation** - Context-aware compliance check
+6. **JSON-LD Generation** - Semantic web output (ELI ontology)
+7. **HTML Report** - Professional German compliance report
+
+### Context-Aware Validation
+
+**The Key Innovation:**
+
+The system detects whether a document is a:
+- **Framework Law (Rahmengesetz)**: High-level law establishing principles (e.g., SGB 8)
+- **Implementing Regulation (Verwaltungsvorschrift)**: Detailed procedures and forms
+
+Then it **filters Digitalcheck rules** based on applicability:
+- Framework laws: Only general rules apply (e.g., clarity, consistency)
+- Implementing regulations: All 28 rules apply (including forms, procedures)
+
+**Result:** Fair and accurate compliance scoring that doesn't penalize framework laws for not having implementation details.
 
 ## Project Structure
 
 ```
 agentic-team-legal-digitization/
 ├── src/
-│   ├── agents/              # Agentic flow agents
-│   ├── pipelines/           # Haystack processing pipelines
-│   ├── processors/          # Document processors
-│   ├── utils/               # Utility functions
-│   └── config/              # Configuration files
-├── documents/               # Input documents
-├── processed/               # Processed output
-├── tests/                   # Test suites
-├── .env                     # Environment variables (create from .env.example)
-├── .env.example             # Environment template
-├── .gitignore               # Git ignore rules
-├── package.json             # Node.js dependencies
-├── requirements.txt         # Python dependencies
-└── README.md
+│   ├── pipelines/
+│   │   └── agentic-legal-pipeline.js      # Main processing pipeline
+│   ├── validators/
+│   │   └── digitalcheck-rules.json        # 28 Digitalcheck rules
+│   ├── reports/
+│   │   └── digitalcheck-report-generator.js  # HTML report generator
+│   ├── cli/
+│   │   └── generate-report.js             # CLI tool
+│   └── index.js                           # Entry point
+├── processed/                             # Output directory
+├── sample-test-data/                      # Test documents
+├── scripts/
+│   └── enhance-rules.js                   # Rule enhancement utility
+├── examples/
+│   └── process-sample-document.js         # Sample processor
+├── CLAUDE.md                              # AI development guidelines
+├── ARCHITECTURE.md                        # Technical architecture
+└── README.md                              # This file
 ```
 
-## Development
+## Key Features
 
-### Running Tests
+### 1. Context-Aware Validation
+
+- Detects document type (framework vs. implementing)
+- Filters rules by applicability
+- Improved accuracy: SGB 8 score went from D (0.49) to B (0.8)
+
+### 2. Professional HTML Reports
+
+- German language throughout
+- Google Material Icons (200+ instances)
+- Senticor-inspired bright mode UI
+- Human-readable rule names (not just IDs)
+- Deep links to EU/German regulations
+- Verbatim evidence in code blocks
+- Digital evidence locker with repository metadata
+
+### 3. Comprehensive Entity Extraction
+
+- **Rechtsbegriffe** (Legal definitions) with § paragraph references
+- **Behörden** (Authorities) with all § mentions
+- Expandable full text for definitions
+- Visual paragraph tags for easy reference
+
+### 4. Semantic Web Output
+
+- JSON-LD format with ELI ontology
+- Schema.org CreativeWork structure
+- Linked data for interoperability
+- Machine-readable compliance data
+
+### 5. Repository Metadata Capture
+
+Every report includes:
+- Git SHA and branch
+- Node.js version
+- agentic-flow version
+- Pipeline version
+- Processing timestamp and duration
+
+## Digitalcheck Principles
+
+The system validates against 5 Digitalcheck principles:
+
+1. **Klarheit (Clarity)** - 7 rules
+   - Clear language, logical structure, minimal references
+   - Digital communication channels (implementing only)
+
+2. **Einfachheit (Simplicity)** - 10 rules (all implementing only)
+   - Minimal documents required
+   - Digital submission channels
+   - Once-Only principle
+   - No personal appearance required
+
+3. **Offenheit (Openness)** - 4 rules
+   - Technology-neutral language
+   - Open standards and interfaces
+   - System independence
+
+4. **Konsistenz (Consistency)** - 3 rules
+   - Harmonized definitions
+   - Open standards
+   - Uniform data field definitions
+
+5. **Digital-First** - 4 rules
+   - End-to-end digital processing
+   - Digital prioritization
+   - No implicit analog requirements
+
+**Total: 28 rules** with context-aware applicability.
+
+## NPM Scripts
+
+**Recommended: Use the `digicheck` CLI instead** (see above). Legacy npm scripts:
 
 ```bash
-npm test
+npm test                 # Run tests (IMPORTANT: Always run before/after changes)
+npm test:watch           # Run tests in watch mode
+npm run lint             # Lint code
+
+# Legacy processing (use 'digicheck' CLI instead)
+npm run process:sample   # Process sample SGB 8 document
+npm run generate:report <jsonld-file> [output-file]  # Generate report
+
+# Utilities
+node scripts/enhance-rules.js   # Add names/applicability to rules
 ```
 
-### Linting
+## Configuration
 
-```bash
-npm run lint
+### Environment Variables (.env)
+
+```env
+# Required
+ANTHROPIC_API_KEY=your_key_here
+
+# Optional
+OPENROUTER_API_KEY=your_key_here
+
+# Model Priority (cost, quality, speed, balanced)
+MODEL_PRIORITY=balanced
 ```
 
-### Building
+### Pipeline Configuration
 
-```bash
-npm run build
-```
-
-### NPM Scripts
-
-```bash
-npm run start              # Start the application
-npm run dev                # Development mode with watch
-npm run process:legal      # Quick legal document processing
-npm run process:contracts  # Contract review with quality priority
-```
-
-## Advanced Features
-
-### AgentDB Integration
-
-Enable persistent memory and learning:
+Edit `src/pipelines/agentic-legal-pipeline.js`:
 
 ```javascript
-const agent = flow.createAgent({
-  name: 'memory-enabled-agent',
-  agentDB: {
-    enabled: true,
-    reflexion: true,
-    skillLibrary: true,
-    causalMemory: true
-  }
-});
+// Sample text sizes
+const metadataSample = documentText.substring(0, 20000);  // 20KB
+const structureSample = documentText.substring(0, 50000); // 50KB
+
+// AI agent priorities
+await this.runAgent('researcher', prompt, 'cost');      // Metadata
+await this.runAgent('researcher', prompt, 'balanced');  // Validation
 ```
-
-### QUIC Transport
-
-Enable high-performance networking:
-
-```javascript
-const flow = new AgenticFlow({
-  transport: 'quic',
-  multiThreaded: true
-});
-```
-
-### Provider Routing
-
-Configure fallback strategies:
-
-```python
-generator = OpenRouterChatGenerator(
-    model='anthropic/claude-3.5-sonnet',
-    generation_kwargs={
-        "provider": {
-            "order": ["anthropic", "openai", "google"],
-            "allow_fallbacks": True
-        }
-    }
-)
-```
-
-## Use Cases
-
-- **Contract Analysis**: Automated extraction of key terms, clauses, and obligations
-- **Legal Document Classification**: Categorization of documents by type and jurisdiction
-- **Compliance Checking**: Verification against regulatory requirements
-- **Document Comparison**: Identification of differences between versions
-- **Entity Recognition**: Extraction of parties, dates, and legal entities
-- **Due Diligence**: Bulk document review and risk assessment
-- **Legal Research**: Automated case law and precedent analysis
 
 ## Performance
 
-- **Cost**: 85-99% savings compared to traditional solutions
-- **Speed**: QUIC transport for minimal latency (50-70% faster)
-- **Scalability**: Distributed swarm processing with 3-5x speedup
-- **Reliability**: Multi-model fallback and redundancy
-- **Accuracy**: Self-improving from 70% to 90% with ReasoningBank
+- **Processing Time**: 130-160 seconds for full document
+- **Cost Optimization**: Uses 'cost' priority for metadata/structure, 'balanced' for validation
+- **Accuracy**: Context-aware validation ensures fair scoring
+
+**Breakdown:**
+- XML Parsing: <1s
+- AI Metadata: ~30s
+- AI Structure: ~40s (two-pass)
+- AI Entities: ~30s
+- AI Validation: ~40s
+- JSON-LD: <1s
+- **Total**: ~130-160s
+
+## Development Guidelines
+
+**⚠️ IMPORTANT: Read [CLAUDE.md](CLAUDE.md) before making any changes!**
+
+### Golden Rules
+
+1. **TDD is mandatory** - Always run tests before and after changes
+2. **Read before edit** - Always read files before editing them
+3. **Keep German terms** - Don't translate legal terminology
+4. **Context matters** - Understand framework vs. implementing distinction
+5. **Never commit/push** unless explicitly requested
+
+### Testing Workflow
+
+```bash
+# 1. Run tests first
+npm test
+
+# 2. Make your changes
+# ...
+
+# 3. Run tests again
+npm test
+
+# 4. Test with sample document
+digicheck sample
+
+# 5. Generate and verify report
+digicheck generate processed/BJNR111630990.xml.results.jsonld
+open processed/BJNR111630990.xml.results.report.html
+```
+
+### Common Tasks
+
+**Add a new rule:**
+1. Edit `src/validators/digitalcheck-rules.json`
+2. Add `id`, `name`, `rule`, `check`, `applicability`, `examples`
+3. Run `node scripts/enhance-rules.js`
+4. Test with `npm run process:sample`
+
+**Modify validation logic:**
+1. Edit `src/pipelines/agentic-legal-pipeline.js`
+2. Test document type detection
+3. Verify rule filtering
+4. Check applicable rules count
+
+**Update report design:**
+1. Edit `src/reports/digitalcheck-report-generator.js`
+2. Modify CSS in `generateCSS()`
+3. Update section generators
+4. Test with `npm run generate:report`
+
+## Output Examples
+
+### JSON Results
+
+```json
+{
+  "documentPath": "sample-test-data/BJNR111630990.xml",
+  "repoMetadata": {
+    "gitSha": "d4c30bc...",
+    "gitBranch": "main",
+    "nodeVersion": "v24.7.0"
+  },
+  "stages": {
+    "digitalcheck": {
+      "documentType": "framework",
+      "applicableRulesCount": 11,
+      "digitalcheck": {
+        "principles": [...],
+        "overallScore": 0.8,
+        "overallGrade": "B"
+      }
+    }
+  }
+}
+```
+
+### HTML Report Features
+
+- **Header**: Overall grade badge (A-F) with score percentage
+- **Document Info**: Metadata, identifier, publication date
+- **Summary**: German text with EU/German regulation references
+- **Principles Overview**: Clickable cards showing score per principle
+- **Detailed Assessment**: Expandable rules with:
+  - Human-readable German name (e.g., "Digital ausfüllbare Formulare")
+  - Rule definition with examples
+  - Deep link to Digitalcheck website
+  - Bewertung (assessment) in German
+  - Originaltext (verbatim evidence) in code formatting
+  - Festgestellte Probleme (issues) as bullet list
+- **Rechtsbegriffe**: Definitions with § references and expandable full text
+- **Behörden**: Authorities with § paragraph tags
+- **Digitaler Beweistresor**: Complete metadata including git SHA
+
+## Technology Stack
+
+### Runtime
+- **Node.js**: v18+ with ES6 modules
+- **agentic-flow**: v1.9.1 (AI agent orchestration)
+- **fast-xml-parser**: v4.3.4 (XML parsing)
+
+### External Services
+- **Anthropic Claude**: Primary AI model
+- **OpenRouter**: Alternative LLM access (200+ models)
+
+### Standards
+- **ELI Ontology**: European Legislation Identifier
+- **Schema.org**: CreativeWork for documents
+- **JSON-LD**: Linked data format
+- **Material Icons**: Google's icon system
+
+## Troubleshooting
+
+### Pipeline Fails
+
+```bash
+# Check API keys
+cat .env | grep API_KEY
+
+# Verify agentic-flow
+npm list agentic-flow
+
+# Check recent processing
+cat processed/BJNR111630990.xml.results.json | jq '.status'
+```
+
+### Wrong Scores
+
+```bash
+# Check document type detection
+cat processed/*.results.json | jq '.stages.digitalcheck.documentType'
+
+# Check applicable rules
+cat processed/*.results.json | jq '.stages.digitalcheck.applicableRulesCount'
+
+# Verify rule has applicability
+cat src/validators/digitalcheck-rules.json | jq '.principles[].rules[] | select(.id == "simplicity_8")'
+```
+
+### Report Issues
+
+```bash
+# Verify files exist
+ls -lh processed/*.jsonld
+ls -lh src/validators/digitalcheck-rules.json
+
+# Check rule definitions
+cat src/validators/digitalcheck-rules.json | jq '.principles[0].rules[0] | {id, name, applicability}'
+
+# Test report generation
+npm run generate:report processed/BJNR111630990.xml.results.jsonld /tmp/test-report.html
+open /tmp/test-report.html
+```
 
 ## Contributing
 
-Contributions are welcome! Please:
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests
-5. Submit a pull request
+1. **Read [CLAUDE.md](CLAUDE.md)** - Essential development guidelines
+2. **Fork the repository**
+3. **Create a feature branch**
+4. **Run tests before changes** - `npm test`
+5. **Make your changes**
+6. **Run tests after changes** - `npm test`
+7. **Submit a pull request**
+
+## Resources
+
+### Documentation
+- [CLAUDE.md](CLAUDE.md) - AI development guidelines (read first!)
+- [ARCHITECTURE.md](ARCHITECTURE.md) - Technical architecture
+- [Digitalcheck Bund](https://www.digitalcheck.bund.de/) - Official principles
+- [ELI Ontology](http://data.europa.eu/eli/ontology) - Semantic web standard
+
+### External Links
+- [Agentic-Flow](https://github.com/ruvnet/agentic-flow) - AI agent framework
+- [EU Directive 2016/2102](https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32016L2102) - Accessibility
+- [Material Icons](https://fonts.google.com/icons) - UI icons
 
 ## License
 
 Apache-2.0
 
-## Resources
-
-- [Agentic-Flow Documentation](https://github.com/ruvnet/agentic-flow)
-- [Deepset Haystack Documentation](https://haystack.deepset.ai/)
-- [OpenRouter API Documentation](https://openrouter.ai/docs)
-- [Claude Code Documentation](https://docs.claude.com/)
-
 ## Support
 
 For issues and questions:
 - Open an issue in this repository
-- Check the [agentic-flow discussions](https://github.com/ruvnet/agentic-flow/discussions)
-- Visit [Haystack community](https://haystack.deepset.ai/community)
-
-## Roadmap
-
-- [ ] Enhanced OCR capabilities with multiple engines
-- [ ] Real-time collaboration features
-- [ ] Advanced legal entity relationship mapping
-- [ ] Integration with legal databases and APIs
-- [ ] Multi-language support for international documents
-- [ ] AgentDB production deployment (Q4 2025)
-- [ ] Advanced reasoning and causal memory features
-- [ ] Web UI for document management
-- [ ] REST API for programmatic access
-- [ ] Batch processing workflows
+- Check [CLAUDE.md](CLAUDE.md) for development guidelines
+- Review [ARCHITECTURE.md](ARCHITECTURE.md) for technical details
 
 ---
 
-Built with [agentic-flow](https://github.com/ruvnet/agentic-flow) and [Deepset Haystack](https://haystack.deepset.ai/)
+**Built with [agentic-flow](https://github.com/ruvnet/agentic-flow)** | **Powered by Claude Sonnet 4.5**

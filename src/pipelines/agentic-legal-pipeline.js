@@ -21,14 +21,52 @@ export class AgenticLegalPipeline {
   }
 
   /**
+   * Get repository metadata for evidence locker
+   */
+  async getRepoMetadata() {
+    const { exec } = await import('child_process');
+    const { promisify } = await import('util');
+    const execAsync = promisify(exec);
+
+    try {
+      const [gitSha, gitBranch, packageInfo] = await Promise.all([
+        execAsync('git rev-parse HEAD').then(r => r.stdout.trim()).catch(() => 'N/A'),
+        execAsync('git rev-parse --abbrev-ref HEAD').then(r => r.stdout.trim()).catch(() => 'N/A'),
+        fs.readFile(path.join(process.cwd(), 'package.json'), 'utf-8').then(JSON.parse).catch(() => ({}))
+      ]);
+
+      return {
+        gitSha,
+        gitBranch,
+        nodeVersion: process.version,
+        agenticFlowVersion: packageInfo.dependencies?.['agentic-flow'] || 'N/A',
+        pipelineVersion: packageInfo.version || 'N/A'
+      };
+    } catch (error) {
+      console.warn('⚠️  Could not retrieve repo metadata:', error.message);
+      return {
+        gitSha: 'N/A',
+        gitBranch: 'N/A',
+        nodeVersion: process.version,
+        agenticFlowVersion: 'N/A',
+        pipelineVersion: 'N/A'
+      };
+    }
+  }
+
+  /**
    * Process a legal XML document using agentic-flow agents
    */
   async processDocument(documentPath) {
     console.log(`📄 Processing: ${path.basename(documentPath)}\n`);
 
+    // Get repository metadata
+    const repoMetadata = await this.getRepoMetadata();
+
     const results = {
       documentPath,
       timestamp: new Date().toISOString(),
+      repoMetadata,
       stages: {},
       startTime: Date.now()
     };
@@ -294,21 +332,34 @@ Extract EVERY section from ${chapter.startSection} to ${chapter.endSection} with
   async extractEntitiesWithAgent(documentText) {
     const sampleText = documentText.substring(0, 30000);
 
-    const prompt = `Extract legal entities from this German legal document (SGB 8).
+    const prompt = `Extrahiere Rechtssubjekte aus diesem deutschen Rechtsdokument (SGB 8).
 
 ${sampleText}
 
-Return ONLY valid JSON:
+Gib NUR gültiges JSON zurück:
 {
-  "authorities": ["Jugendamt", "Landesjugendamt", "etc"],
+  "authorities": [
+    {"name": "Jugendamt", "paragraphs": ["§ 69", "§ 85"]},
+    {"name": "Landesjugendamt", "paragraphs": ["§ 72"]}
+  ],
   "definitions": [
-    {"term": "Jugendhilfe", "definition": "Brief definition"},
-    {"term": "Personensorge", "definition": "Brief definition"}
+    {
+      "term": "Jugendhilfe",
+      "definition": "Kurze Definition",
+      "paragraph": "§ 7 Abs. 1",
+      "fullText": "Vollständiger Gesetzestext des Paragraphen"
+    },
+    {
+      "term": "Personensorge",
+      "definition": "Kurze Definition",
+      "paragraph": "§ 7 Abs. 2",
+      "fullText": "Vollständiger Gesetzestext"
+    }
   ]
 }
 
-For authorities: Extract ONLY clean organization names (max 50 characters each).
-For definitions: Look for § 7 "Begriffsbestimmungen" section and extract term-definition pairs.`;
+Für Behörden: Extrahiere saubere Organisationsnamen (max. 50 Zeichen) mit ALLEN §-Referenzen, wo sie erwähnt werden.
+Für Definitionen: Suche § 7 "Begriffsbestimmungen" und extrahiere Term-Definitions-Paare MIT vollständigem Paragraphentext.`;
 
     try {
       const result = await this.runAgent('researcher', prompt, 'balanced');
@@ -320,10 +371,48 @@ For definitions: Look for § 7 "Begriffsbestimmungen" section and extract term-d
   }
 
   /**
+   * Detect document type (framework law vs implementing regulation)
+   */
+  detectDocumentType(documentText) {
+    const frameworkIndicators = [
+      'Rahmengesetz',
+      'Grundgesetz',
+      'Sozialgesetzbuch',
+      'SGB',
+      'Bundesgesetz',
+      'allgemeine Vorschriften',
+      'Zweck und Grundsätze'
+    ];
+
+    const implementingIndicators = [
+      'Verwaltungsvorschrift',
+      'Durchführungsverordnung',
+      'Ausführungsvorschrift',
+      'Verfahren zur',
+      'Antragsverfahren',
+      'einzureichende Unterlagen'
+    ];
+
+    const frameworkScore = frameworkIndicators.filter(term =>
+      documentText.toLowerCase().includes(term.toLowerCase())
+    ).length;
+
+    const implementingScore = implementingIndicators.filter(term =>
+      documentText.toLowerCase().includes(term.toLowerCase())
+    ).length;
+
+    return frameworkScore > implementingScore ? 'framework' : 'implementing';
+  }
+
+  /**
    * Validate Digitalcheck using agentic-flow reviewer agent
    */
   async validateDigitalcheckWithAgent(documentText) {
     const sampleText = documentText.substring(0, 20000);
+
+    // Detect document type
+    const documentType = this.detectDocumentType(sampleText);
+    console.log(`   Document type detected: ${documentType === 'framework' ? 'Framework Law (Rahmengesetz)' : 'Implementing Regulation (Verwaltungsvorschrift)'}`);
 
     // Load Digitalcheck rules
     const rulesPath = path.join(process.cwd(), 'src/validators/digitalcheck-rules.json');
@@ -336,23 +425,40 @@ For definitions: Look for § 7 "Begriffsbestimmungen" section and extract term-d
       rules = { principles: [] };
     }
 
+    // Filter rules based on document type
+    const applicableRules = rules.principles.map(principle => ({
+      ...principle,
+      rules: principle.rules.filter(r =>
+        r.applicability === 'all' || r.applicability === documentType
+      )
+    })).filter(p => p.rules.length > 0);
+
     // Build detailed rules context for the agent
-    const rulesContext = rules.principles.map(principle => {
+    const rulesContext = applicableRules.map(principle => {
       const rulesList = principle.rules.map(r =>
-        `- ${r.id}: ${r.rule}\n  Check: ${r.check}`
+        `- ${r.id} "${r.name}": ${r.rule}\n  Check: ${r.check}\n  Anwendbar auf: ${r.applicability === 'all' ? 'alle Gesetze' : r.applicability === 'framework' ? 'Rahmengesetze' : 'Durchführungsvorschriften'}`
       ).join('\n');
       return `${principle.name} (${principle.id}):\n${principle.description}\n${rulesList}`;
     }).join('\n\n');
 
-    const prompt = `Validate this German legal document against Digitalcheck principles.
+    const prompt = `Validiere dieses deutsche Rechtsdokument anhand der Digitalcheck-Prinzipien.
 
-DIGITALCHECK RULES:
+DOKUMENTTYP: ${documentType === 'framework' ? 'Rahmengesetz/Framework Law' : 'Durchführungsvorschrift/Implementing Regulation'}
+
+WICHTIG:
+- Alle Texte müssen auf DEUTSCH sein (evidence, issues, summary)
+- Nur die unten aufgeführten Regeln bewerten (bereits gefiltert nach Dokumenttyp)
+- Rahmengesetze legen Grundsätze fest, Durchführungsvorschriften regeln Details
+- Wenn eine Regel für diesen Dokumenttyp nicht anwendbar ist (z.B. Formulare in Rahmengesetzen),
+  setze compliant=true mit Begründung "Nicht anwendbar für ${documentType === 'framework' ? 'Rahmengesetze' : 'Durchführungsvorschriften'}"
+
+DIGITALCHECK-REGELN (gefiltert für ${documentType}):
 ${rulesContext}
 
-DOCUMENT TEXT:
+DOKUMENTTEXT:
 ${sampleText}
 
-For EACH principle, assess EACH rule individually and return ONLY valid JSON:
+Bewerte JEDES Prinzip und JEDE unten aufgeführte Regel einzeln. Gib NUR gültiges JSON zurück:
 {
   "digitalcheck": {
     "principles": [
@@ -365,37 +471,49 @@ For EACH principle, assess EACH rule individually and return ONLY valid JSON:
           {
             "id": "clarity_1",
             "compliant": true,
-            "evidence": "Document uses clear language in § 1",
+            "evidence": "Das Dokument verwendet klare Sprache in § 1 und § 2. Die Formulierungen sind präzise und verständlich.",
             "issues": []
           },
           {
             "id": "clarity_2",
             "compliant": false,
-            "evidence": "Many external references found (§ 3, § 5)",
-            "issues": ["Excessive references to external regulations"]
+            "evidence": "Das Dokument enthält zahlreiche Verweise auf andere Rechtstexte (z.B. § 3, § 5), was das Verständnis erschwert.",
+            "issues": [
+              "Übermäßige Verweise auf externe Vorschriften",
+              "Querverweise erfordern das Nachschlagen in anderen Gesetzen"
+            ]
           }
         ]
       }
     ],
     "overallScore": 0.85,
     "overallGrade": "B",
-    "summary": "Brief overall assessment"
+    "summary": "Dieses deutsche Rechtsdokument erfüllt die Digitalcheck-Prinzipien teilweise. Es zeigt gute Klarheit in der Struktur, aber Schwächen bei der digitalen Zugänglichkeit..."
   }
 }
 
-Assess ALL ${rules.principles.length} principles with ALL their specific rules. Provide evidence from the document text.`;
+Bewerte NUR die ${applicableRules.length} oben aufgeführten Prinzipien mit den jeweils gefilterten Regeln. Gib konkrete Nachweise aus dem Dokumenttext auf DEUTSCH.
+WICHTIG: "evidence", "issues" und "summary" müssen vollständig auf Deutsch sein.
+WICHTIG: Bewerte NUR die oben aufgeführten, gefilterten Regeln - NICHT alle möglichen Digitalcheck-Regeln!`;
 
     try {
       // Use 'researcher' agent with 'balanced' priority instead of 'reviewer'
       // The 'reviewer' agent has hardcoded claude-sonnet-4-5-20250929 which doesn't exist
       const result = await this.runAgent('researcher', prompt, 'balanced');
-      return this.parseJSONResponse(result, {
+      const parsedResult = this.parseJSONResponse(result, {
         digitalcheck: {
           overallScore: 0.8,
           overallGrade: 'B',
           note: 'Fallback scoring'
         }
       });
+
+      // Add document type to results for transparency
+      return {
+        ...parsedResult,
+        documentType,
+        applicableRulesCount: applicableRules.reduce((sum, p) => sum + p.rules.length, 0)
+      };
     } catch (error) {
       console.warn('⚠️  Digitalcheck validation failed:', error.message);
       return {
@@ -403,7 +521,9 @@ Assess ALL ${rules.principles.length} principles with ALL their specific rules. 
           overallScore: 0.8,
           overallGrade: 'B',
           error: error.message
-        }
+        },
+        documentType,
+        applicableRulesCount: applicableRules.reduce((sum, p) => sum + p.rules.length, 0)
       };
     }
   }

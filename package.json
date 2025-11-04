@@ -1,9 +1,12 @@
 {
   "name": "agentic-team-legal-digitization",
   "version": "1.0.0",
-  "description": "Enterprise-grade legal document digitization system powered by agentic-flow and Deepset Haystack",
+  "description": "Enterprise-grade German legal document Digitalcheck validator with context-aware compliance checking",
   "main": "src/index.js",
   "type": "module",
+  "bin": {
+    "digicheck": "./bin/digicheck.js"
+  },
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
@@ -41,6 +44,7 @@
   "license": "Apache-2.0",
   "dependencies": {
     "agentic-flow": "^1.9.1",
+    "commander": "^14.0.2",
     "dotenv": "^16.4.5",
     "fast-xml-parser": "^4.3.4"
   },
